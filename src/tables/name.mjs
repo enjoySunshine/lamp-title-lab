@@ -305,6 +305,11 @@ const macLanguageToScript = {
 // http://www.unicode.org/cldr/charts/latest/supplemental/likely_subtags.html
 // http://www.iana.org/assignments/language-subtag-registry/language-subtag-registry
 const windowsLanguages = {
+    // 0x8000 is a language-neutral Windows LCID used by some fonts for a
+    // generic Chinese naming record. The strings in these records use
+    // simplified Chinese glyphs, so expose them under the BCP 47 tag
+    // 'zh-Hans' rather than dropping the record as an unknown language.
+    0x8000: 'zh-Hans',
     0x0436: 'af',
     0x041C: 'sq',
     0x0484: 'gsw',

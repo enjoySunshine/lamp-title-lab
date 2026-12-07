@@ -59,11 +59,28 @@ function ligatureSubstitutionFormat1(action, tokens, index) {
 }
 
 /**
+ * Apply multiple substitution format 1 (GSUB lookup type 2):
+ * one glyph is replaced by an ordered sequence of glyphs, such as
+ * إ decomposing into the alef stem (273) followed by its below-hamza
+ * hook (1088). The token count is kept stable — the whole ordered
+ * sequence is stored as the token's state and expanded in written order
+ * when the glyph indexes are collected — so context ranges derived from
+ * the character stream are not disturbed.
+ * @param {Array} substitutions substitutions
+ * @param {any} tokens a list of tokens
+ * @param {number} index token index
+ */
+function multipleSubstitutionFormat1(action, tokens, index) {
+    tokens[index].setState(action.tag, action.substitution);
+}
+
+/**
  * Supported substitutions
  */
 const SUBSTITUTIONS = {
     11: singleSubstitutionFormat1,
     12: singleSubstitutionFormat2,
+    21: multipleSubstitutionFormat1,
     63: chainingSubstitutionFormat3,
     41: ligatureSubstitutionFormat1,
     51: chainingSubstitutionFormat3,

@@ -132,6 +132,21 @@ describe('tables/name.mjs', function() {
         });
     });
 
+    it('parses a language-neutral Chinese name record (LCID 0x8000)', function() {
+        // 灯箱体 in UTF-16BE: 706F 7BB1 4F53
+        assert.deepEqual(parseNameTable([
+            [1, '004C 0075 006D 0065 006E', 3, 1, 0x0409],
+            [1, '706F 7BB1 4F53', 3, 1, 0x8000]
+        ], undefined), {
+            windows: {
+                fontFamily: {
+                    en: 'Lumen',
+                    'zh-Hans': '灯箱体'
+                }
+            }
+        });
+    });
+
     it('can parse a naming table which refers to an ‘ltag’ table', function() {
         const ltag = ['en', 'de', 'de-1901'];
         assert.deepEqual(parseNameTable([

@@ -87,6 +87,21 @@ describe('bidi.mjs', function() {
             let glyphIndexes = bidiFira.getTextGlyphs('fi'); // fi => ﬁ
             assert.deepEqual(glyphIndexes, [1145]);
         });
+        it('should decompose the hooked alef into stem and hook', function () {
+            // إ (U+0625) is a GSUB multiple substitution:
+            // one glyph expands into the alef stem followed by the
+            // below-hamza hook, in that order. The plain stem, the dotted
+            // seat and the latin capital stay single glyphs.
+            const bidiDefault = new Bidi();
+            bidiDefault.registerModifier(
+                'glyphIndex', null, token => arabicFont.charToGlyphIndex(token.char)
+            );
+            bidiDefault.applyFeatures(arabicFont, arabicFont.defaultRenderOptions.features);
+            assert.deepEqual(bidiDefault.getTextGlyphs('إ'), [273, 1088]);
+            assert.deepEqual(bidiDefault.getTextGlyphs('ا'), [273]);
+            assert.deepEqual(bidiDefault.getTextGlyphs('ب'), [373]);
+            assert.deepEqual(bidiDefault.getTextGlyphs('A'), [38]);
+        });
     });
 
     describe('Unicode Variation Sequences (UVSes)', function() {

@@ -214,17 +214,32 @@ Font.prototype.charToGlyph = function(c) {
  * @param {any} options features options
  */
 Font.prototype.updateFeatures = function (options) {
-    // TODO: update all features options not only 'latn'.
-    return this.defaultRenderOptions.features.map(feature => {
+    // Callers may pass an explicit feature list, for example a 'DFLT'
+    // script with only 'ccmp'. Honor those requests; scripts present in the
+    // default render options keep their historical behaviour, with 'latn'
+    // filtered through the boolean feature flags. Scripts requested by the
+    // caller but absent from the defaults (such as 'DFLT') are appended.
+    const optionByScript = {};
+    if (Array.isArray(options)) {
+        for (let i = 0; i < options.length; i++) {
+            optionByScript[options[i].script] = options[i];
+        }
+    }
+    const features = this.defaultRenderOptions.features.map(feature => {
         if (feature.script === 'latn') {
             return {
                 script: 'latn',
                 tags: feature.tags.filter(tag => options[tag])
             };
-        } else {
-            return feature;
         }
+        return optionByScript[feature.script] || feature;
     });
+    for (let i = 0; i < (Array.isArray(options) ? options.length : 0); i++) {
+        const requested = options[i];
+        const known = features.some(feature => feature.script === requested.script);
+        if (!known) features.push(requested);
+    }
+    return features;
 };
 
 /**
@@ -352,10 +367,12 @@ Font.prototype.defaultRenderOptions = {
     kerning: true,
     features: [
         /**
-         * these 4 features are required to render Arabic text properly
+         * these features are required to render Arabic text properly
          * and shouldn't be turned off when rendering arabic text.
+         * ccmp decomposes/composes glyphs (e.g. إ into an alef ا plus
+         * its hamza below mark) and is applied unconditionally per spec.
          */
-        { script: 'arab', tags: ['init', 'medi', 'fina', 'rlig'] },
+        { script: 'arab', tags: ['ccmp', 'init', 'medi', 'fina', 'rlig'] },
         { script: 'latn', tags: ['liga', 'rlig'] },
         { script: 'thai', tags: ['liga', 'rlig', 'ccmp'] },
     ],

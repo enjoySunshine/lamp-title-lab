@@ -303,7 +303,13 @@ Bidi.prototype.getTextGlyphs = function (text) {
         const token = this.tokenizer.tokens[i];
         if (token.state.deleted) continue;
         const index = token.activeState.value;
-        indexes.push(Array.isArray(index) ? index[0] : index);
+        if (Array.isArray(index)) {
+            // A substitution that expands into several glyphs
+            // (GSUB multiple substitution), in written order.
+            indexes = indexes.concat(index);
+        } else {
+            indexes.push(index);
+        }
     }
     return indexes;
 };
